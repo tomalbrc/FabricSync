@@ -147,8 +147,6 @@ public class FabricHuskSync implements DedicatedServerModInitializer, HuskSync, 
         this.audiences = MinecraftServerAudiences.of(minecraftServer);
         this.toilet = FabricToilet.create(getDumpOptions(), minecraftServer);
 
-        // Check compatibility
-        checkCompatibility();
         log(Level.WARNING, """
                 **************
                 WARNING:
