@@ -58,6 +58,7 @@ import org.jetbrains.annotations.Range;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.*;
+import java.util.logging.Level;
 
 import static net.william278.husksync.util.FabricKeyedAdapter.*;
 
@@ -166,7 +167,11 @@ public abstract class FabricData implements Data {
                 player.containerMenu.setCarried(ItemStack.EMPTY);
                 final ItemStack[] items = getContents();
                 for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-                    player.getInventory().setItem(slot, items[slot] == null ? ItemStack.EMPTY : items[slot]);
+                    boolean outOfBounds = slot >= items.length;
+                    if (outOfBounds) {
+                        plugin.log(Level.SEVERE, "Item index out of bounds (" + player.getScoreboardName() + ") for slot " + slot);
+                    }
+                    player.getInventory().setItem(slot, outOfBounds || items[slot] == null ? ItemStack.EMPTY : items[slot]);
                 }
 
                 player.getInventory().setSelectedSlot(heldItemSlot);
