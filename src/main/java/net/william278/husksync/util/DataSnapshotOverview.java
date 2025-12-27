@@ -102,7 +102,7 @@ public class DataSnapshotOverview {
                                 Integer.toString(advancementData.getCompletedExcludingRecipes().size()),
                                 generateAdvancementPreview(advancementData.getCompletedExcludingRecipes(), locales),
                                 String.format("%.2f", (((statisticsData.getGenericStatistics().getOrDefault(
-                                        "minecraft:play_one_minute", 0)) / 20d) / 60d) / 60d))))
+                                        "minecraft:play_time", 0)) / 20d) / 60d) / 60d))))
                 .ifPresent(user::sendMessage);
 
         if (user.hasPermission("husksync.command.inventory.edit")
