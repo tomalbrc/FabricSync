@@ -21,7 +21,7 @@ package net.william278.husksync.util;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -63,13 +63,13 @@ public final class FabricKeyedAdapter {
 
     @Nullable
     private static <T> T getRegistryValue(@NotNull Registry<T> registry, @NotNull String keyString) {
-        final ResourceLocation key = ResourceLocation.tryParse(keyString);
+        final Identifier key = Identifier.tryParse(keyString);
         return key != null ? registry.getValue(key) : null;
     }
 
     @Nullable
     private static <T> String getRegistryKey(@NotNull Registry<T> registry, @NotNull T value) {
-        final ResourceLocation key = registry.getKey(value);
+        final Identifier key = registry.getKey(value);
         return key != null ? key.toString() : null;
     }
 

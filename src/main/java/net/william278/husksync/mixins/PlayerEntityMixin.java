@@ -83,7 +83,7 @@ public class PlayerEntityMixin {
     @Unique
     private boolean hasVanishingCurse(@NotNull ItemStack stack) {
         return EnchantmentHelper.hasTag(
-                stack, TagKey.create(Enchantments.VANISHING_CURSE.registryKey(), Enchantments.VANISHING_CURSE.location())
+                stack, TagKey.create(Enchantments.VANISHING_CURSE.registryKey(), Enchantments.VANISHING_CURSE.identifier())
         );
     }
 }

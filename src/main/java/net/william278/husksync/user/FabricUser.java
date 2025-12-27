@@ -27,6 +27,8 @@ import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -146,7 +148,7 @@ public class FabricUser extends OnlineUser implements FabricUserDataHolder {
         final boolean requiresOp = Boolean.TRUE.equals(
                 ((FabricHuskSync) plugin).getPermissions().getOrDefault(node, true)
         );
-        return Permissions.check(player, node, !requiresOp || player.hasPermissions(3));
+        return Permissions.check(player, node, !requiresOp || player.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.byId(3))));
     }
 
     @Override

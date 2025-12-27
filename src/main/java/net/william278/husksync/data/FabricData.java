@@ -31,7 +31,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerLevel;
@@ -437,7 +437,7 @@ public abstract class FabricData implements Data {
                     new World(
                             Objects.requireNonNull(
                                     player.level(), "World is null"
-                            ).dimension().location().toString(),
+                            ).dimension().identifier().toString(),
                             UUID.nameUUIDFromBytes(worldName.getBytes()),
                             worldName
                     )
@@ -452,7 +452,7 @@ public abstract class FabricData implements Data {
             // Find world
             final String worldName = world.name();
             final ServerLevel target = server.getLevel(server.levelKeys().stream()
-                    .filter(key -> key.location().equals(ResourceLocation.tryParse(worldName))).findFirst()
+                    .filter(key -> key.identifier().equals(Identifier.tryParse(worldName))).findFirst()
                     .orElseThrow(() -> new IllegalStateException("Invalid target world: %s".formatted(worldName))));
 
             // Apply teleport
@@ -491,7 +491,7 @@ public abstract class FabricData implements Data {
                     items = Maps.newHashMap(), entities = Maps.newHashMap();
             BuiltInRegistries.STAT_TYPE.entrySet().forEach(stat -> {
                 final Registry<?> registry = stat.getValue().getRegistry();
-                final String registryId = registry.key().location().value();
+                final String registryId = registry.key().identifier().value();
                 if (registryId.equals("custom_stat")) {
                     return;
                 }
@@ -501,13 +501,13 @@ public abstract class FabricData implements Data {
                     case ITEM_STAT_TYPE -> items;
                     case ENTITY_STAT_TYPE -> entities;
                     default -> throw new IllegalStateException("Unexpected value: %s".formatted(registryId));
-                }).compute(stat.getKey().location().toString(), (k, v) -> v == null ? Maps.newHashMap() : v);
+                }).compute(stat.getKey().identifier().toString(), (k, v) -> v == null ? Maps.newHashMap() : v);
 
                 registry.entrySet().forEach(entry -> {
                     @SuppressWarnings({"unchecked", "rawtypes"}) final int value = player.getStats()
                             .getValue((StatType) stat.getValue(), entry.getValue());
                     if (value != 0) {
-                        map.put(entry.getKey().location().toString(), value);
+                        map.put(entry.getKey().identifier().toString(), value);
                     }
                 });
             });
@@ -517,7 +517,7 @@ public abstract class FabricData implements Data {
             BuiltInRegistries.CUSTOM_STAT.entrySet().forEach(stat -> {
                 final int value = player.getStats().getValue(Stats.CUSTOM.get(stat.getValue()));
                 if (value != 0) {
-                    generic.put(stat.getKey().location().toString(), value);
+                    generic.put(stat.getKey().identifier().toString(), value);
                 }
             });
 
@@ -546,7 +546,7 @@ public abstract class FabricData implements Data {
         @SuppressWarnings("unchecked")
         private <T> void applyStat(@NotNull ServerPlayer player, @NotNull String id,
                                    @Nullable String type, int value, @NotNull String... key) {
-            final ResourceLocation statId = ResourceLocation.tryParse(id);
+            final Identifier statId = Identifier.tryParse(id);
             if (statId == null) {
                 return;
             }
@@ -558,14 +558,14 @@ public abstract class FabricData implements Data {
                 );
                 return;
             }
-            final ResourceLocation typeId = ResourceLocation.tryParse(type);
+            final Identifier typeId = Identifier.tryParse(type);
             final StatType<T> statType = (StatType<T>) BuiltInRegistries.STAT_TYPE.getValue(typeId);
             if (statType == null) {
                 return;
             }
 
             final Registry<T> typeReg = statType.getRegistry();
-            final T typeInstance = typeReg.getValue(ResourceLocation.tryParse(key[0]));
+            final T typeInstance = typeReg.getValue(Identifier.tryParse(key[0]));
             if (typeInstance == null) {
                 return;
             }
@@ -588,7 +588,7 @@ public abstract class FabricData implements Data {
             final AttributeSettings settings = plugin.getSettings().getSynchronization().getAttributes();
             BuiltInRegistries.ATTRIBUTE.forEach(id -> {
                 final AttributeInstance instance = player.getAttribute(Holder.direct(id));
-                final ResourceLocation key = BuiltInRegistries.ATTRIBUTE.getKey(id);
+                final Identifier key = BuiltInRegistries.ATTRIBUTE.getKey(id);
                 if (instance == null || key == null || settings.isIgnoredAttribute(key.asString())) {
                     return;
                 }
@@ -610,7 +610,7 @@ public abstract class FabricData implements Data {
         }
 
         public Optional<Attribute> getAttribute(@NotNull net.minecraft.world.entity.ai.attributes.Attribute id) {
-            return Optional.ofNullable(BuiltInRegistries.ATTRIBUTE.getKey(id)).map(ResourceLocation::toString)
+            return Optional.ofNullable(BuiltInRegistries.ATTRIBUTE.getKey(id)).map(Identifier::toString)
                     .flatMap(key -> attributes.stream().filter(attribute -> attribute.name().equals(key)).findFirst());
         }
 
@@ -627,7 +627,7 @@ public abstract class FabricData implements Data {
         protected void apply(@NotNull FabricUser user, @NotNull FabricHuskSync plugin) {
             final AttributeSettings settings = plugin.getSettings().getSynchronization().getAttributes();
             BuiltInRegistries.ATTRIBUTE.forEach(id -> {
-                final ResourceLocation key = BuiltInRegistries.ATTRIBUTE.getKey(id);
+                final Identifier key = BuiltInRegistries.ATTRIBUTE.getKey(id);
                 if (key == null || settings.isIgnoredAttribute(key.toString())) {
                     return;
                 }
@@ -648,7 +648,7 @@ public abstract class FabricData implements Data {
             instance.setBaseValue(attribute == null ? instance.getValue() : attribute.baseValue());
             if (attribute != null) {
                 attribute.modifiers().forEach(modifier -> instance.addTransientModifier(new AttributeModifier(
-                        ResourceLocation.parse(modifier.name()),
+                        Identifier.parse(modifier.name()),
                         modifier.amount(),
                         AttributeModifier.Operation.BY_ID.apply(modifier.operation())
                 )));
